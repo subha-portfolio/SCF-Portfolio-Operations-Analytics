@@ -1,1 +1,125 @@
 
+# SCF Portfolio & Operations Analytics – ER Diagram
+
+```mermaid
+erDiagram
+
+    Anchor_Master ||--o{ Distributor_Master : has
+    Distributor_Master ||--o{ Invoice : submits
+    Invoice ||--o{ Invoice_Status_History : tracks
+    Operations_User o|--o{ Invoice_Status_History : updates
+    Invoice ||--o| Loan_Master : generates
+    Lender_Master ||--o{ Loan_Master : provides
+    Loan_Master ||--o{ Disbursement_Transaction : has
+    Loan_Master ||--o{ Repayment_Schedule : defines
+    Loan_Master ||--o{ Repayment_Transaction : receives
+    Repayment_Transaction ||--o{ Repayment_Allocation : allocated_through
+    Repayment_Schedule ||--o{ Repayment_Allocation : receives
+
+    Anchor_Master {
+        INT Anchor_ID PK
+        VARCHAR Anchor_Name
+        VARCHAR Industry
+        VARCHAR State
+        DATE Onboarding_Date
+        VARCHAR Anchor_Status
+    }
+
+    Distributor_Master {
+        INT Distributor_ID PK
+        VARCHAR Distributor_Name
+        INT Anchor_ID FK
+        VARCHAR City
+        VARCHAR State
+        DATE Onboarding_Date
+        DECIMAL Credit_Limit
+        VARCHAR Distributor_Status
+    }
+
+    Lender_Master {
+        INT Lender_ID PK
+        VARCHAR Lender_Name
+        VARCHAR Lender_Type
+        VARCHAR Lender_Status
+    }
+
+    Operations_User {
+        INT User_ID PK
+        VARCHAR User_Name
+        VARCHAR Team
+        DATE Joining_Date
+        VARCHAR User_Status
+    }
+
+    Invoice {
+        INT Invoice_ID PK
+        VARCHAR Invoice_Number
+        INT Distributor_ID FK
+        DATE Invoice_Date
+        DATETIME Received_Date
+        DECIMAL Invoice_Amount
+        DECIMAL Eligible_Amount
+        VARCHAR Invoice_Status
+        VARCHAR Rejection_Reason
+    }
+
+    Invoice_Status_History {
+        INT Status_History_ID PK
+        INT Invoice_ID FK
+        VARCHAR Status
+        DATETIME Changed_At
+        INT User_ID FK
+        VARCHAR Remarks
+    }
+
+    Loan_Master {
+        INT Loan_ID PK
+        INT Invoice_ID FK
+        INT Lender_ID FK
+        VARCHAR Loan_Reference
+        DECIMAL Sanctioned_Amount
+        DECIMAL Interest_Rate
+        INT Tenure_Days
+        DATE Loan_Start_Date
+        DATE Contractual_Due_Date
+        VARCHAR Loan_Status
+    }
+
+    Disbursement_Transaction {
+        INT Disbursement_ID PK
+        INT Loan_ID FK
+        DATE Disbursement_Date
+        DECIMAL Disbursed_Amount
+        VARCHAR Transaction_Reference
+        VARCHAR Disbursement_Status
+    }
+
+    Repayment_Schedule {
+        INT Schedule_ID PK
+        INT Loan_ID FK
+        INT Installment_Number
+        DATE Due_Date
+        DECIMAL Principal_Due
+        DECIMAL Interest_Due
+        DECIMAL Total_Due
+    }
+
+    Repayment_Transaction {
+        INT Payment_ID PK
+        INT Loan_ID FK
+        DATE Payment_Date
+        DECIMAL Payment_Amount
+        VARCHAR Payment_Mode
+        VARCHAR Payment_Reference
+        VARCHAR Payment_Status
+    }
+
+    Repayment_Allocation {
+        INT Allocation_ID PK
+        INT Payment_ID FK
+        INT Schedule_ID FK
+        DECIMAL Principal_Paid
+        DECIMAL Interest_Paid
+        DECIMAL Charges_Paid
+    }
+```
